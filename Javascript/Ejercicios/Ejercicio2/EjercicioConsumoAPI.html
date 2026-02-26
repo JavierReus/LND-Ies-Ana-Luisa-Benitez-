@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Práctica: APIs de Dibujos Animados · Lenguaje de Marcas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow:  #FFE135;
+      --red:     #FF3B3B;
+      --blue:    #2979FF;
+      --green:   #00C853;
+      --orange:  #FF6D00;
+      --purple:  #7C4DFF;
+      --pink:    #FF4081;
+      --dark:    #1a1a2e;
+      --darker:  #0f0f1a;
+      --light:   #f5f5f5;
+      --white:   #ffffff;
+      --ink:     #111;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--darker);
+      color: var(--light);
+      overflow-x: hidden;
+    }
+
+    /* Halftone bg pattern */
+    body::before {
+      content:'';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,225,53,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      position: relative;
+      z-index: 1;
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 3rem 2rem 2.5rem;
+      border-bottom: 5px solid var(--ink);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 18px, var(--yellow) 18px 24px);
+    }
+
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 100px;
+      border: 2px solid var(--ink);
+    }
+
+    .chip-subj  { background: var(--ink); color: var(--yellow); }
+    .chip-unit  { background: var(--white); color: var(--ink); }
+    .chip-diff  { background: var(--red); color: var(--white); }
+
+    .hero h1 {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 span { color: var(--red); -webkit-text-stroke: 2px var(--ink); }
+
+    .hero-sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #333;
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    .score-badge {
+      background: var(--ink);
+      color: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      text-align: center;
+      font-family: 'Bangers', cursive;
+      flex-shrink: 0;
+    }
+
+    .score-badge .pts {
+      font-size: 3rem;
+      line-height: 1;
+      display: block;
+    }
+
+    .score-badge .pts-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ========== MAIN ========== */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ========== INFO STRIP ========== */
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .info-card {
+      background: var(--dark);
+      border: 2.5px solid #333;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .info-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+    .info-text .label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #777;
+    }
+
+    .info-text .val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    /* ========== SECTION ========== */
+    .section {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 3px solid #333;
+    }
+
+    .section-title .num {
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 1rem;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ========== OBJECTIVE ========== */
+    .objective-box {
+      background: linear-gradient(135deg, #1e1e3f, #0d0d20);
+      border: 2.5px solid var(--purple);
+      border-radius: 14px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .objective-box::before {
+      content: '🎯';
+      position: absolute;
+      right: 1.5rem;
+      top: 1rem;
+      font-size: 3.5rem;
+      opacity: 0.12;
+    }
+
+    .objective-box p {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.7;
+      color: #d4c9ff;
+    }
+
+    .objective-box strong { color: var(--yellow); }
+
+    /* ========== API CARDS ========== */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .api-card {
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+
+    .api-card:hover {
+      transform: translateY(-4px) rotate(-0.5deg);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .api-card-head {
+      padding: 1rem 1.25rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 2px solid rgba(0,0,0,0.2);
+    }
+
+    .api-emoji { font-size: 2.2rem; flex-shrink: 0; }
+
+    .api-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+
+    .api-url-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      opacity: 0.8;
+      margin-top: 0.15rem;
+    }
+
+    .api-card-body { padding: 1rem 1.25rem; }
+
+    .api-card-body p {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+      opacity: 0.92;
+    }
+
+    /* campos disponibles */
+    .fields-title {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+      margin-bottom: 0.4rem;
+    }
+
+    .fields { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    .field-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.25);
+    }
+
+    .api-endpoint {
+      margin-top: 0.85rem;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      word-break: break-all;
+      opacity: 0.85;
+    }
+
+    /* ========== THEME COLORS ========== */
+    .theme-pokemon  { background: #cc0000; color: #fff; }
+    .theme-rickmorty{ background: #1a7a4a; color: #fff; }
+    .theme-futurama { background: #8B0080; color: #fff; }
+    .theme-breaking { background: #1a1a1a; color: #39ff14; border-color: #39ff14 !important; }
+    .theme-digimon  { background: #1a4080; color: #fff; }
+    .theme-naruto   { background: #cc5500; color: #fff; }
+
+    /* ========== TASKS ========== */
+    .task-list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    .task {
+      background: var(--dark);
+      border: 2.5px solid #333;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: start;
+      gap: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .task:hover { border-color: var(--yellow); }
+
+    .task-num {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      color: var(--yellow);
+      line-height: 1;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .task-body .task-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .task-body .task-desc {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #aaa;
+      line-height: 1.5;
+    }
+
+    .task-pts {
+      font-family: 'Bangers', cursive;
+      font-size: 1.1rem;
+      color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ========== CARD WIREFRAME ========== */
+    .wireframe-section {
+      background: #111;
+      border: 3px dashed #444;
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .wireframe-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+      color: #777;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .wireframe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .wf-card {
+      border: 2px dashed #444;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d0d0d;
+    }
+
+    .wf-img {
+      width: 100%;
+      height: 130px;
+      background: #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #555;
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 1px dashed #333;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .wf-img span { font-size: 2rem; }
+
+    .wf-body { padding: 0.75rem; }
+
+    .wf-line {
+      height: 10px;
+      border-radius: 4px;
+      background: #2a2a2a;
+      margin-bottom: 0.5rem;
+    }
+
+    .wf-line.wide  { width: 80%; }
+    .wf-line.mid   { width: 60%; }
+    .wf-line.short { width: 40%; }
+    .wf-line.colored { background: #3a2a00; height: 8px; width: 55%; }
+
+    .wf-tags { display: flex; gap: 0.3rem; margin-top: 0.5rem; }
+
+    .wf-tag {
+      height: 18px;
+      width: 48px;
+      border-radius: 100px;
+      background: #222;
+    }
+
+    .wf-tag.accent { background: #3a2800; }
+
+    /* ========== RULES ========== */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .rule-card {
+      background: var(--dark);
+      border: 2.5px solid #333;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .rule-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+
+    .rule-card h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+      color: var(--yellow);
+    }
+
+    .rule-card p {
+      font-size: 0.8rem;
+      color: #999;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    /* ========== DELIVERY ========== */
+    .delivery-box {
+      background: linear-gradient(135deg, #0f1f0f, #0a150a);
+      border: 3px solid var(--green);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .delivery-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .delivery-box ul li {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #c8ffd4;
+    }
+
+    .delivery-box ul li::before {
+      content: '▶';
+      color: var(--green);
+      font-size: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    /* ========== RUBRIC ========== */
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .rubric-table th {
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0.65rem 1rem;
+      text-align: left;
+      font-weight: 800;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 2px solid var(--ink);
+    }
+
+    .rubric-table td {
+      padding: 0.6rem 1rem;
+      border: 2px solid #333;
+      color: #ccc;
+      font-weight: 600;
+      background: var(--dark);
+    }
+
+    .rubric-table tr:hover td { background: #1e1e3a; }
+
+    .pts-cell {
+      font-family: 'Bangers', cursive;
+      font-size: 1.2rem;
+      color: var(--green);
+      text-align: center;
+    }
+
+    /* ========== TIP BOX ========== */
+    .tip {
+      background: #1a1500;
+      border: 2.5px solid var(--yellow);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .tip-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .tip-text { font-size: 0.88rem; font-weight: 700; color: #ffe680; line-height: 1.6; }
+    .tip-text code {
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--yellow);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: var(--yellow);
+      border-top: 4px solid var(--ink);
+      color: var(--ink);
+      text-align: center;
+      padding: 1.25rem;
+      font-weight: 800;
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span { color: var(--red); }
+
+    /* ========== PRINT STYLES ========== */
+    @media print {
+      body::before { display: none; }
+      .api-card:hover { transform: none; box-shadow: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .score-badge { display: none; }
+      .task { grid-template-columns: auto 1fr; }
+      .task-pts { display: none; }
+    }
+  </style>
+<script type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/piwik-eforma.js"></script><link rel="stylesheet" type="text/css" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies.css"/><script  type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies.js"></script><script type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies-html.js"></script></head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-meta">
+        <span class="chip chip-subj">Lenguaje de Marcas</span>
+        <span class="chip chip-unit">APIs y JavaScript</span>
+        <span class="chip chip-diff">⚡ Nivel Medio</span>
+      </div>
+      <h1>Práctica:<br><span>¡Trae a tus héroes!</span></h1>
+      <p class="hero-sub">Consume APIs públicas de series y videojuegos para crear tarjetas visuales de personajes usando HTML, CSS y JavaScript.</p>
+    </div>
+    <div class="score-badge">
+      <span class="pts">10</span>
+      <span class="pts-label">puntos</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- INFO STRIP -->
+  <div class="info-strip">
+    <div class="info-card">
+      <div class="info-icon">👤</div>
+      <div class="info-text">
+        <div class="label">Modalidad</div>
+        <div class="val">Individual</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">⏱️</div>
+      <div class="info-text">
+        <div class="label">Duración</div>
+        <div class="val">2 horas</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">📅</div>
+      <div class="info-text">
+        <div class="label">Entrega</div>
+        <div class="val">Aula Virtual</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">🛠️</div>
+      <div class="info-text">
+        <div class="label">Tecnologías</div>
+        <div class="val">HTML · CSS · JS</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">📦</div>
+      <div class="info-text">
+        <div class="label">Entrega</div>
+        <div class="val">ZIP con proyecto</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJETIVO -->
+  <div class="section">
+    <div class="section-title"><span class="num">0</span> Objetivo</div>
+    <div class="objective-box">
+      <p>
+        El alumno deberá consumir <strong>al menos una API pública</strong> de las propuestas (o cualquier otra de dibujos animados / videojuegos aprobada por el profesor) para obtener datos e imágenes de personajes mediante JavaScript (<code style="color:#a78bfa;background:rgba(255,255,255,0.08);padding:0.1rem 0.35rem;border-radius:4px;font-family:JetBrains Mono,monospace">fetch</code> con <code style="color:#a78bfa;background:rgba(255,255,255,0.08);padding:0.1rem 0.35rem;border-radius:4px;font-family:JetBrains Mono,monospace">async/await</code>) y mostrarlos en la página como <strong>tarjetas (cards) HTML/CSS</strong> generadas dinámicamente. Se valorará la creatividad visual y el uso correcto de los conceptos aprendidos en clase.
+      </p>
+    </div>
+  </div>
+
+  <!-- APIs DISPONIBLES -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span> APIs disponibles</div>
+    <div class="api-grid">
+
+      <!-- POKÉMON -->
+      <div class="api-card theme-pokemon">
+        <div class="api-card-head">
+          <div class="api-emoji">⚡</div>
+          <div>
+            <div class="api-name">PokéAPI</div>
+            <div class="api-url-label">pokeapi.co</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>La más completa. Devuelve estadísticas, tipos, imágenes en sprite y mucho más de cualquier Pokémon por nombre o número.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">id</span>
+            <span class="field-tag">sprites.front_default</span>
+            <span class="field-tag">types[]</span>
+            <span class="field-tag">stats[]</span>
+            <span class="field-tag">height</span>
+            <span class="field-tag">weight</span>
+            <span class="field-tag">base_experience</span>
+          </div>
+          <div class="api-endpoint">GET https://pokeapi.co/api/v2/pokemon/{nombre}</div>
+        </div>
+      </div>
+
+      <!-- RICK & MORTY -->
+      <div class="api-card theme-rickmorty">
+        <div class="api-card-head">
+          <div class="api-emoji">🛸</div>
+          <div>
+            <div class="api-name">Rick & Morty</div>
+            <div class="api-url-label">rickandmortyapi.com</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>API REST con todos los personajes de la serie, incluye imagen, estado vital, especie, origen y episodios en los que aparece.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">status</span>
+            <span class="field-tag">species</span>
+            <span class="field-tag">gender</span>
+            <span class="field-tag">origin.name</span>
+            <span class="field-tag">location.name</span>
+            <span class="field-tag">image</span>
+            <span class="field-tag">episode[]</span>
+          </div>
+          <div class="api-endpoint">GET https://rickandmortyapi.com/api/character/{id}</div>
+        </div>
+      </div>
+
+      <!-- DIGIMON -->
+      <div class="api-card theme-digimon">
+        <div class="api-card-head">
+          <div class="api-emoji">🥚</div>
+          <div>
+            <div class="api-name">Digimon API</div>
+            <div class="api-url-label">digi-api.com</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>Devuelve información completa de cada Digimon: niveles de evolución, atributo, imagen y habilidades.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">images[].href</span>
+            <span class="field-tag">levels[]</span>
+            <span class="field-tag">attributes[]</span>
+            <span class="field-tag">types[]</span>
+            <span class="field-tag">skills[]</span>
+            <span class="field-tag">priorEvolutions[]</span>
+          </div>
+          <div class="api-endpoint">GET https://digi-api.com/api/v1/digimon/{nombre}</div>
+        </div>
+      </div>
+
+      <!-- JIKAN (Naruto/Anime) -->
+      <div class="api-card theme-naruto">
+        <div class="api-card-head">
+          <div class="api-emoji">🍃</div>
+          <div>
+            <div class="api-name">Jikan (MyAnimeList)</div>
+            <div class="api-url-label">api.jikan.moe</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>API no oficial de MyAnimeList. Permite buscar personajes de cualquier anime (Naruto, Dragon Ball, One Piece…) con imagen incluida.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">images.jpg.image_url</span>
+            <span class="field-tag">name_kanji</span>
+            <span class="field-tag">nicknames[]</span>
+            <span class="field-tag">favorites</span>
+            <span class="field-tag">about</span>
+          </div>
+          <div class="api-endpoint">GET https://api.jikan.moe/v4/characters?q={nombre}</div>
+        </div>
+      </div>
+
+      <!-- FUTURAMA -->
+      <div class="api-card theme-futurama">
+        <div class="api-card-head">
+          <div class="api-emoji">🤖</div>
+          <div>
+            <div class="api-name">Futurama API</div>
+            <div class="api-url-label">futurama.dev</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>API dedicada a Futurama con personajes, citas célebres de Bender y episodios. Ideal si quieres añadir humor a tus tarjetas.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">gender</span>
+            <span class="field-tag">species</span>
+            <span class="field-tag">occupation</span>
+            <span class="field-tag">sayings[]</span>
+            <span class="field-tag">image</span>
+          </div>
+          <div class="api-endpoint">GET https://api.futurama.dev/api/characters/{id}</div>
+        </div>
+      </div>
+
+      <!-- BREAKING BAD -->
+      <div class="api-card theme-breaking">
+        <div class="api-card-head">
+          <div class="api-emoji">🧪</div>
+          <div>
+            <div class="api-name">Breaking Bad</div>
+            <div class="api-url-label">breakingbadapi.com</div>
+          </div>
+        </div>
+        <div class="api-card-body">
+          <p>Personajes de Breaking Bad y Better Call Saul con foto, actor, ocupación y temporadas en las que aparecen.</p>
+          <div class="fields-title">Campos disponibles</div>
+          <div class="fields">
+            <span class="field-tag">name</span>
+            <span class="field-tag">img</span>
+            <span class="field-tag">occupation[]</span>
+            <span class="field-tag">status</span>
+            <span class="field-tag">nickname</span>
+            <span class="field-tag">portrayed</span>
+            <span class="field-tag">appearance[]</span>
+          </div>
+          <div class="api-endpoint">GET https://breakingbadapi.com/api/characters/{id}</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAREAS -->
+  <div class="section">
+    <div class="section-title"><span class="num">2</span> Tareas a realizar</div>
+    <div class="task-list">
+
+      <div class="task">
+        <div class="task-num">01</div>
+        <div class="task-body">
+          <div class="task-title">Estructura HTML base</div>
+          <div class="task-desc">Crea un archivo <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">index.html</code> con la estructura semántica correcta: cabecera con el título del proyecto, un campo de búsqueda (input + botón) y un contenedor vacío donde se inyectarán las tarjetas dinámicamente.</div>
+        </div>
+        <div class="task-pts">1.5 pts</div>
+      </div>
+
+      <div class="task">
+        <div class="task-num">02</div>
+        <div class="task-body">
+          <div class="task-title">Petición a la API con async/await</div>
+          <div class="task-desc">Escribe en <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">script.js</code> una función <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">async</code> que reciba el nombre o ID del personaje, haga la petición con <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">fetch</code> y gestione correctamente los errores con <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">try/catch</code>.</div>
+        </div>
+        <div class="task-pts">2 pts</div>
+      </div>
+
+      <div class="task">
+        <div class="task-num">03</div>
+        <div class="task-body">
+          <div class="task-title">Generación dinámica de tarjetas</div>
+          <div class="task-desc">Con los datos recibidos del JSON, genera mediante JavaScript una tarjeta HTML que incluya obligatoriamente: <strong>imagen del personaje</strong>, <strong>nombre</strong>, <strong>al menos 4 datos relevantes</strong> (tipo, especie, estado, habilidades…) y <strong>etiquetas visuales</strong> (badges/tags) para categorías como tipo o estado.</div>
+        </div>
+        <div class="task-pts">3 pts</div>
+      </div>
+
+      <div class="task">
+        <div class="task-num">04</div>
+        <div class="task-body">
+          <div class="task-title">Estilos CSS propios</div>
+          <div class="task-desc">Diseña las tarjetas con CSS propio en un archivo <code style="color:var(--yellow);font-family:JetBrains Mono,monospace">style.css</code>. Deben tener aspecto de tarjeta (sombra, bordes redondeados, imagen destacada). Se valorará que el diseño sea coherente con la temática de la API elegida.</div>
+        </div>
+        <div class="task-pts">2 pts</div>
+      </div>
+
+      <div class="task">
+        <div class="task-num">05</div>
+        <div class="task-body">
+          <div class="task-title">Gestión de errores visible al usuario</div>
+          <div class="task-desc">Si el personaje no existe o hay un error de red, el usuario debe verlo en pantalla mediante un mensaje de error con estilo, no solo en la consola del navegador.</div>
+        </div>
+        <div class="task-pts">0.75 pts</div>
+      </div>
+
+      <div class="task">
+        <div class="task-num">⭐</div>
+        <div class="task-body">
+          <div class="task-title">Ampliación: múltiples personajes / comparador</div>
+          <div class="task-desc">Muestra una galería con varios personajes a la vez, o implementa un modo comparador que permita buscar dos personajes y enfrentarlos en pantalla lado a lado.</div>
+        </div>
+        <div class="task-pts">+0.75 pts</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span> Estructura mínima esperada de la tarjeta</div>
+    <div class="wireframe-section">
+      <div class="wireframe-title">// wireframe orientativo — el diseño es libre</div>
+      <div class="wireframe-grid">
+
+        <div class="wf-card">
+          <div class="wf-img"><span>🖼️</span>imagen del personaje</div>
+          <div class="wf-body">
+            <div class="wf-line wide"></div>
+            <div class="wf-line mid"></div>
+            <div class="wf-line short"></div>
+            <div class="wf-line colored"></div>
+            <div class="wf-tags">
+              <div class="wf-tag accent"></div>
+              <div class="wf-tag"></div>
+              <div class="wf-tag"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wf-card">
+          <div class="wf-img"><span>🖼️</span>imagen del personaje</div>
+          <div class="wf-body">
+            <div class="wf-line wide"></div>
+            <div class="wf-line mid"></div>
+            <div class="wf-line short"></div>
+            <div class="wf-line colored"></div>
+            <div class="wf-tags">
+              <div class="wf-tag accent"></div>
+              <div class="wf-tag"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wf-card">
+          <div class="wf-img"><span>🖼️</span>imagen del personaje</div>
+          <div class="wf-body">
+            <div class="wf-line wide"></div>
+            <div class="wf-line mid"></div>
+            <div class="wf-line short"></div>
+            <div class="wf-line colored"></div>
+            <div class="wf-tags">
+              <div class="wf-tag accent"></div>
+              <div class="wf-tag"></div>
+              <div class="wf-tag accent"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:center">
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:#666;font-weight:700">
+          <div style="width:14px;height:14px;background:#1e1e1e;border:1px dashed #444;border-radius:3px"></div> Contenedor vacío (DOM)
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:#666;font-weight:700">
+          <div style="width:14px;height:14px;background:#2a2a2a;border:1px dashed #444;border-radius:3px"></div> Línea de texto / dato
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:#666;font-weight:700">
+          <div style="width:14px;height:14px;background:#3a2800;border:1px dashed #444;border-radius:3px"></div> Etiqueta / badge de tipo
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span> Pistas y ayuda</div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem">
+      <div class="tip">
+        <div class="tip-icon">💡</div>
+        <div class="tip-text">Usa <code>document.createElement()</code> e <code>innerHTML</code> para crear las tarjetas desde JavaScript. Recuerda añadir las tarjetas al DOM con <code>contenedor.appendChild(tarjeta)</code>.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔍</div>
+        <div class="tip-text">Prueba los endpoints en el navegador antes de codificar. Si la URL devuelve JSON directamente, el campo <code>response.ok</code> de <code>fetch</code> te dirá si la petición fue exitosa.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🎨</div>
+        <div class="tip-text">Para las etiquetas de tipo (Pokémon: fuego, agua…), asigna una clase CSS distinta según el valor con un objeto de colores. Ejemplo: <code>const colores = { fire: '#ff4500', water: '#4fc3f7' }</code>.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">⚠️</div>
+        <div class="tip-text">Algunas APIs tienen límite de peticiones. Si empiezas a recibir errores 429, espera unos minutos. En la PokéAPI no hay límite estricto si las peticiones son razonables.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NORMAS -->
+  <div class="section">
+    <div class="section-title"><span class="num">5</span> Normas de entrega</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-icon">📁</div>
+        <h4>Estructura de archivos</h4>
+        <p>El proyecto debe tener mínimo 3 ficheros separados: <code style="color:#ccc">index.html</code>, <code style="color:#ccc">style.css</code> y <code style="color:#ccc">script.js</code>. Nada de CSS ni JS en línea.</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🚫</div>
+        <h4>Sin frameworks</h4>
+        <p>Está prohibido el uso de React, Vue, Angular, jQuery o similares. Solo JavaScript puro (Vanilla JS).</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">💬</div>
+        <h4>Comentarios obligatorios</h4>
+        <p>El archivo JS debe incluir comentarios que expliquen qué hace cada función. Sin comentarios = penalización de 0.5 puntos.</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">📝</div>
+        <h4>README.md</h4>
+        <p>Incluye un fichero README con tu nombre, la API elegida y una breve explicación de lo que hace tu proyecto.</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🏷️</div>
+        <h4>Nombre del ZIP</h4>
+        <p>El fichero comprimido debe llamarse <code style="color:#ccc">Apellido_Nombre_API.zip</code>. Ficheros mal nombrados no se corregirán.</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">⏰</div>
+        <h4>Plazo</h4>
+        <p>Entrega fuera de plazo sin justificación: –2 puntos por día. Pasadas 48h no se acepta la entrega.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÚBRICA -->
+  <div class="section">
+    <div class="section-title"><span class="num">6</span> Rúbrica de evaluación</div>
+    <div style="overflow-x:auto">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Descripción</th>
+            <th style="text-align:center">Puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HTML semántico</td>
+            <td>Uso correcto de etiquetas semánticas, estructura bien organizada</td>
+            <td class="pts-cell">1.5</td>
+          </tr>
+          <tr>
+            <td>Petición a la API</td>
+            <td>Uso correcto de <code>async/await</code> y <code>fetch</code>, URL correcta</td>
+            <td class="pts-cell">2.0</td>
+          </tr>
+          <tr>
+            <td>Tarjetas dinámicas</td>
+            <td>Imagen, nombre, ≥4 datos y etiquetas generadas desde JS</td>
+            <td class="pts-cell">3.0</td>
+          </tr>
+          <tr>
+            <td>Diseño CSS</td>
+            <td>Tarjetas con estilo propio, coherencia visual, responsive básico</td>
+            <td class="pts-cell">2.0</td>
+          </tr>
+          <tr>
+            <td>Gestión de errores</td>
+            <td>Mensajes de error visibles en pantalla, no solo en consola</td>
+            <td class="pts-cell">0.75</td>
+          </tr>
+          <tr>
+            <td>Ampliación (opcional)</td>
+            <td>Galería múltiple o modo comparador implementado y funcional</td>
+            <td class="pts-cell">+0.75</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="font-weight:800;color:var(--yellow)">TOTAL</td>
+            <td class="pts-cell" style="color:var(--yellow);font-size:1.5rem">10</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENTREGA -->
+  <div class="section">
+    <div class="section-title"><span class="num">7</span> ¿Qué entregar?</div>
+    <div class="delivery-box">
+      <ul>
+        <li>Archivo <strong>index.html</strong> con la estructura de la página</li>
+        <li>Archivo <strong>style.css</strong> con todos los estilos (sin CSS en línea)</li>
+        <li>Archivo <strong>script.js</strong> con la lógica JavaScript comentada</li>
+        <li>Archivo <strong>README.md</strong> con nombre, API elegida y descripción</li>
+        <li>Todo comprimido en un <strong>.zip</strong> con el nombre correcto</li>
+        <li>Subir el ZIP a la <strong>tarea del Aula Virtual</strong> antes del plazo</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Lenguaje de Marcas y Sistemas de Gestión de la Información &nbsp;·&nbsp; <span>¡Mucho ánimo y a por ello!</span> 🚀
+</footer>
+
+</body>
+</html>

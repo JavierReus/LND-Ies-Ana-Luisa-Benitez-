@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Queries y Diseño Responsive</title>
+    <style>
+        /* Reset y configuración base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        /* Variables CSS */
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        /* Header Fijo */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem 5vw;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 2px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 60px;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem 5vw;
+        }
+
+        .hero-content h2 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Indicador de pantalla actual */
+        .screen-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .screen-indicator .size {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* Contenedor principal */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 0;
+        }
+
+        /* Secciones */
+        .section {
+            background: white;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        /* Tabla de breakpoints */
+        .breakpoints-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .breakpoints-table table {
+            width: 100%;
+            min-width: 500px;
+        }
+
+        .breakpoints-table th,
+        .breakpoints-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .breakpoints-table th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .breakpoints-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Grid responsivo - Ejemplo 1 */
+        .responsive-grid-1 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .grid-item {
+            background: linear-gradient(135deg, var(--primary)20 0%, var(--secondary)20 100%);
+            padding: 2rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: bold;
+            border: 2px solid var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .grid-item:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Grid responsivo - Ejemplo 2 con cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .card-text {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Layout Sidebar */
+        .layout-sidebar {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* Código */
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Courier New', monospace;
+            color: var(--secondary);
+        }
+
+        /* Info boxes */
+        .info-box {
+            background: #e0f2fe;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.25rem;
+        }
+
+        .success-box {
+            background: #d1fae5;
+            border-left: 4px solid var(--success);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.25rem;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.25rem;
+        }
+
+        /* Estrategias de diseño */
+        .strategy-comparison {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .strategy-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.75rem;
+            padding: 2rem;
+        }
+
+        .strategy-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .strategy-card .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .badge-mobile {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge-desktop {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Ejemplo interactivo */
+        .interactive-demo {
+            background: #f9fafb;
+            border: 2px dashed var(--primary);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .demo-btn:hover {
+            background: var(--secondary);
+        }
+
+        .demo-btn.active {
+            background: var(--secondary);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1e293b;
+            color: white;
+            padding: 3rem 5vw;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        /* ============================================
+           MEDIA QUERIES - AQUÍ EMPIEZA LA MAGIA
+           ============================================ */
+
+        /* Tablets - Pantallas menores a 992px */
+        @media (max-width: 992px) {
+            .responsive-grid-1 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .strategy-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tablets pequeñas - Pantallas menores a 768px */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .nav {
+                display: none;
+                position: fixed;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: var(--primary);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0;
+            }
+
+            .nav.active {
+                display: flex;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav a {
+                padding: 1rem;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .responsive-grid-1 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .layout-sidebar {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .breakpoints-table {
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Móviles - Pantallas menores a 480px */
+        @media (max-width: 480px) {
+            .hero {
+                min-height: 60vh;
+            }
+
+            .container {
+                width: 95%;
+                padding: 2rem 0;
+            }
+
+            .section {
+                padding: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .responsive-grid-1 {
+                grid-template-columns: 1fr;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .screen-indicator {
+                bottom: 10px;
+                right: 10px;
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+            }
+
+            pre {
+                font-size: 0.75rem;
+                padding: 1rem;
+            }
+
+            .demo-controls {
+                flex-direction: column;
+            }
+
+            .demo-btn {
+                width: 100%;
+            }
+        }
+
+        /* Escritorio grande - Pantallas mayores a 1200px */
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1400px;
+            }
+
+            .responsive-grid-1 {
+                gap: 2rem;
+            }
+
+            .card-grid {
+                gap: 2.5rem;
+            }
+        }
+    </style>
+<script type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/piwik-eforma.js"></script><link rel="stylesheet" type="text/css" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies.css"/><script  type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies.js"></script><script type="text/javascript" src="https://www3.gobiernodecanarias.org/educacion/cau_ce/estadisticasweb/scripts/cookies/cookies-html.js"></script></head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>📱 Media Queries & Responsive Design</h1>
+        <button class="nav-toggle" onclick="toggleNav()">☰ Menú</button>
+        <nav>
+            <ul class="nav" id="mainNav">
+                <li><a href="#intro">Introducción</a></li>
+                <li><a href="#breakpoints">Breakpoints</a></li>
+                <li><a href="#ejemplos">Ejemplos</a></li>
+                <li><a href="#estrategias">Estrategias</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Indicador de pantalla -->
+    <div class="screen-indicator">
+        <div id="screenType">🖥️ Desktop</div>
+        <div class="size" id="screenSize">Ancho: 0px</div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Diseño Responsive</h2>
+            <p>Aprende a crear sitios web que se adaptan perfectamente a cualquier dispositivo</p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="container">
+
+        <!-- Introducción -->
+        <section id="intro" class="section">
+            <h2 class="section-title">1. ¿Qué son las Media Queries?</h2>
+            
+            <p>Las <strong>Media Queries</strong> son reglas CSS que aplican estilos solo cuando se cumplen ciertas condiciones, como el ancho de la pantalla, la orientación, o la resolución del dispositivo.</p>
+
+            <div class="info-box">
+                <strong>💡 Sintaxis básica:</strong><br>
+                <code>@media (condición) { /* estilos */ }</code>
+            </div>
+
+            <pre>/* Ejemplo básico */
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+}</pre>
+
+            <h3 class="section-subtitle">Claves del Diseño Responsive</h3>
+            
+            <div class="responsive-grid-1">
+                <div class="grid-item">
+                    📐<br>Grid Flexible
+                </div>
+                <div class="grid-item">
+                    🖼️<br>Imágenes Responsivas
+                </div>
+                <div class="grid-item">
+                    📱<br>Media Queries
+                </div>
+                <div class="grid-item">
+                    ⚡<br>Performance
+                </div>
+            </div>
+
+            <div class="success-box">
+                <strong>✅ Redimensiona la ventana del navegador</strong> para ver cómo se adaptan los elementos en tiempo real. Observa el indicador en la esquina inferior derecha.
+            </div>
+        </section>
+
+        <!-- Breakpoints -->
+        <section id="breakpoints" class="section">
+            <h2 class="section-title">2. Breakpoints Comunes</h2>
+            
+            <p>Un <strong>breakpoint</strong> es un punto en el cual el diseño cambia para adaptarse mejor al tamaño de la pantalla.</p>
+
+            <div class="breakpoints-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dispositivo</th>
+                            <th>Breakpoint</th>
+                            <th>Uso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>📱 Móviles pequeños</td>
+                            <td><code>max-width: 480px</code></td>
+                            <td>1 columna, menú hamburguesa</td>
+                        </tr>
+                        <tr>
+                            <td>📱 Móviles grandes</td>
+                            <td><code>max-width: 768px</code></td>
+                            <td>2 columnas, simplificado</td>
+                        </tr>
+                        <tr>
+                            <td>📱 Tablets</td>
+                            <td><code>max-width: 992px</code></td>
+                            <td>3 columnas, más espacio</td>
+                        </tr>
+                        <tr>
+                            <td>🖥️ Escritorios</td>
+                            <td><code>min-width: 1200px</code></td>
+                            <td>4+ columnas, diseño completo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="section-subtitle">Grid Adaptativo en Acción</h3>
+            
+            <div class="warning-box">
+                <strong>⚠️ Observa:</strong> Este grid tiene 4 columnas en desktop → 3 en tablets → 2 en móviles → 1 en pantallas muy pequeñas
+            </div>
+
+            <div class="responsive-grid-1">
+                <div class="grid-item">1</div>
+                <div class="grid-item">2</div>
+                <div class="grid-item">3</div>
+                <div class="grid-item">4</div>
+                <div class="grid-item">5</div>
+                <div class="grid-item">6</div>
+                <div class="grid-item">7</div>
+                <div class="grid-item">8</div>
+            </div>
+
+            <pre>/* Grid responsive */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 992px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}</pre>
+        </section>
+
+        <!-- Ejemplos -->
+        <section id="ejemplos" class="section">
+            <h2 class="section-title">3. Ejemplos Prácticos</h2>
+
+            <h3 class="section-subtitle">Cards Responsivas</h3>
+            
+            <p>Estas tarjetas se adaptan automáticamente: 3 columnas en desktop, 2 en tablets, 1 en móviles.</p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-image">🎨</div>
+                    <div class="card-content">
+                        <h3 class="card-title">Diseño Flexible</h3>
+                        <p class="card-text">El diseño se adapta perfectamente a cualquier pantalla usando CSS Grid y Media Queries.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-image">📱</div>
+                    <div class="card-content">
+                        <h3 class="card-title">Mobile First</h3>
+                        <p class="card-text">Diseña primero para móviles y luego amplía para pantallas más grandes.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-image">⚡</div>
+                    <div class="card-content">
+                        <h3 class="card-title">Performance</h3>
+                        <p class="card-text">Optimiza recursos para cada dispositivo y mejora la experiencia del usuario.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-subtitle">Layout con Sidebar</h3>
+            
+            <p>El sidebar se mueve arriba del contenido en pantallas pequeñas.</p>
+
+            <div class="layout-sidebar">
+                <aside class="sidebar">
+                    <h3>Navegación</h3>
+                    <div class="sidebar-item">🏠 Inicio</div>
+                    <div class="sidebar-item">📊 Dashboard</div>
+                    <div class="sidebar-item">⚙️ Configuración</div>
+                    <div class="sidebar-item">👤 Perfil</div>
+                </aside>
+                <div class="main-content">
+                    <h3>Contenido Principal</h3>
+                    <p>En desktop, el sidebar está a la izquierda. En móviles, se apila arriba del contenido principal para mejor usabilidad.</p>
+                    <p style="margin-top: 1rem;">Este es un patrón común en aplicaciones web y dashboards.</p>
+                </div>
+            </div>
+
+            <pre>@media (max-width: 768px) {
+  .layout-sidebar {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    min-width: auto;
+  }
+}</pre>
+        </section>
+
+        <!-- Estrategias -->
+        <section id="estrategias" class="section">
+            <h2 class="section-title">4. Estrategias de Diseño</h2>
+
+            <div class="strategy-comparison">
+                <div class="strategy-card">
+                    <span class="badge badge-mobile">📱 Mobile First</span>
+                    <h3>Mobile-First</h3>
+                    <p><strong>Diseña primero para móviles</strong> y luego amplía para pantallas más grandes.</p>
+                    
+                    <div class="success-box" style="margin-top: 1rem;">
+                        <strong>✅ Ventajas:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li>Mejor rendimiento móvil</li>
+                            <li>Prioriza contenido esencial</li>
+                            <li>Enfoque en UX móvil</li>
+                        </ul>
+                    </div>
+
+                    <pre>/* Base: móvil */
+body {
+  font-size: 14px;
+}
+
+/* Tablets */
+@media (min-width: 768px) {
+  body {
+    font-size: 16px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1200px) {
+  body {
+    font-size: 18px;
+  }
+}</pre>
+                </div>
+
+                <div class="strategy-card">
+                    <span class="badge badge-desktop">🖥️ Desktop First</span>
+                    <h3>Desktop-First</h3>
+                    <p><strong>Diseña primero para escritorios</strong> y luego ajusta para pantallas más pequeñas.</p>
+                    
+                    <div class="info-box" style="margin-top: 1rem;">
+                        <strong>💡 Útil para:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li>Aplicaciones web complejas</li>
+                            <li>Dashboards empresariales</li>
+                            <li>Herramientas profesionales</li>
+                        </ul>
+                    </div>
+
+                    <pre>/* Base: desktop */
+body {
+  font-size: 18px;
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+  body {
+    font-size: 16px;
+  }
+}
+
+/* Móvil */
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+}</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ejemplo completo -->
+        <section class="section">
+            <h2 class="section-title">5. Código Completo del Ejemplo</h2>
+
+            <p>Aquí está el código completo que hace funcionar esta página responsive:</p>
+
+            <pre>/* Grid responsivo básico */
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+/* Tablets - 3 columnas */
+@media (max-width: 992px) {
+  .responsive-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Móviles grandes - 2 columnas */
+@media (max-width: 768px) {
+  .responsive-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  /* Menú se vuelve hamburguesa */
+  .nav {
+    display: none;
+  }
+  
+  .nav-toggle {
+    display: block;
+  }
+}
+
+/* Móviles pequeños - 1 columna */
+@media (max-width: 480px) {
+  .responsive-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  /* Reducir padding */
+  .section {
+    padding: 1rem;
+  }
+}</pre>
+
+            <div class="success-box">
+                <strong>🎯 Mejores Prácticas:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Usa <code>rem</code> para tamaños de fuente</li>
+                    <li>Testea en dispositivos reales</li>
+                    <li>Considera el rendimiento móvil</li>
+                    <li>Usa <code>meta viewport</code> en el HTML</li>
+                    <li>Prioriza el contenido importante</li>
+                    <li>Evita el scroll horizontal</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Tips finales -->
+        <section class="section">
+            <h2 class="section-title">6. Tips y Trucos</h2>
+
+            <div class="responsive-grid-1" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                <div class="grid-item" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                    <strong>✅ Meta Tag</strong><br><br>
+                    Siempre incluye:<br>
+                    <code style="background: rgba(255,255,255,0.2); color: white;">viewport meta tag</code>
+                </div>
+                <div class="grid-item" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white;">
+                    <strong>📏 Unidades</strong><br><br>
+                    Usa <code style="background: rgba(255,255,255,0.2); color: white;">rem</code> y <code style="background: rgba(255,255,255,0.2); color: white;">%</code><br>
+                    para flexibilidad
+                </div>
+                <div class="grid-item" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                
